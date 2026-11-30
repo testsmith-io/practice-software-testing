@@ -1,0 +1,23 @@
+[
+  {
+    "name": "US guest checkout",
+    "guest": {
+      "email": "playwright.guest@example.com",
+      "firstName": "Taylor",
+      "lastName": "Tester"
+    },
+    "postcodeLookup": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "country": "US",
+        "postcode": "10001",
+        "house_number": "10",
+        "street": "Sporer Views",
+        "city": "Gianniburgh",
+        "state": "New Hampshire"
+      }
+    },
+    "paymentMethod": "cash-on-delivery"
+  }
+]

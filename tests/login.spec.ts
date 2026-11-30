@@ -5,6 +5,7 @@ import {test, expect} from '@playwright/test';
 
 test.describe('Login Feature', () => {
 
+    // Basic smoke check: a valid customer can sign in and reach My Account.
     test('Login_withValidUserCredentials_dasboardIsDisplayed', async ({page}) => {
         await page.goto('');
 
