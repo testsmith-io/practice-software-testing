@@ -248,6 +248,7 @@ class BrandController extends Controller
      *      ),
      *      @OA\Response(response=204, description="Successful operation"),
      *      @OA\Response(response="401", ref="#/components/responses/UnauthorizedResponse"),
+     *      @OA\Response(response="403", description="Forbidden"),
      *      @OA\Response(response="404", ref="#/components/responses/ItemNotFoundResponse"),
      *      @OA\Response(response="409", ref="#/components/responses/ConflictResponse"),
      *      @OA\Response(response="405", ref="#/components/responses/MethodNotAllowedResponse"),
