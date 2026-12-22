@@ -130,7 +130,7 @@ test('returns not found for nonexistent invoice', function () {
 });
 
 test('it downloads the invoice pdf successfully', function () {
-    $invoiceNumber = 'INV-12345';
+    $invoiceNumber = $this->invoice->invoice_number;
 
     // Create a fake file for testing
     Storage::disk('local')->put("invoices/{$invoiceNumber}.pdf", 'Dummy content');
@@ -142,7 +142,7 @@ test('it downloads the invoice pdf successfully', function () {
 });
 
 test('it returns not found if pdf does not exist', function () {
-    $invoiceNumber = 'INV-12345';
+    $invoiceNumber = $this->invoice->invoice_number;
 
     $response = $this->get("/invoices/{$invoiceNumber}/download-pdf", $this->headers($this->customer));
 
@@ -151,7 +151,7 @@ test('it returns not found if pdf does not exist', function () {
 });
 
 test('it retrieves status for existing invoice', function () {
-    $invoiceNumber = 'INV-12345';
+    $invoiceNumber = $this->invoice->invoice_number;
     Download::create([
         'name' => $invoiceNumber,
         'status' => 'COMPLETED',
@@ -164,8 +164,8 @@ test('it retrieves status for existing invoice', function () {
     $response->assertJson(['status' => 'COMPLETED']);
 });
 
-test('it returns not initiated for nonexistent invoice', function () {
-    $invoiceNumber = 'INV-12345';
+test('it returns not initiated for invoice without generated pdf', function () {
+    $invoiceNumber = $this->invoice->invoice_number;
 
     $response = $this->get("/invoices/{$invoiceNumber}/download-pdf-status", $this->headers($this->customer));
 
@@ -179,6 +179,37 @@ test('it returns unauthorized if user is not authenticated', function () {
     $response = $this->get("/invoices/{$invoiceNumber}/download-pdf");
 
     $response->assertStatus(ResponseAlias::HTTP_UNAUTHORIZED);
+});
+
+test('it cannot download another users invoice pdf', function () {
+    $otherInvoice = Invoice::factory()->create();
+    Storage::disk('local')->put("invoices/{$otherInvoice->invoice_number}.pdf", 'Dummy content');
+
+    $response = $this->get("/invoices/{$otherInvoice->invoice_number}/download-pdf", $this->headers($this->customer));
+
+    $response->assertStatus(ResponseAlias::HTTP_NOT_FOUND);
+});
+
+test('it cannot read another users invoice pdf status', function () {
+    $otherInvoice = Invoice::factory()->create();
+    Download::create([
+        'name' => $otherInvoice->invoice_number,
+        'status' => 'COMPLETED',
+        'type' => 'INVOICE'
+    ]);
+
+    $response = $this->get("/invoices/{$otherInvoice->invoice_number}/download-pdf-status", $this->headers($this->customer));
+
+    $response->assertStatus(ResponseAlias::HTTP_NOT_FOUND);
+});
+
+test('admin can download any users invoice pdf', function () {
+    $otherInvoice = Invoice::factory()->create();
+    Storage::disk('local')->put("invoices/{$otherInvoice->invoice_number}.pdf", 'Dummy content');
+
+    $response = $this->get("/invoices/{$otherInvoice->invoice_number}/download-pdf", $this->headers($this->admin));
+
+    $response->assertStatus(ResponseAlias::HTTP_OK);
 });
 
 test('it updates invoice status successfully', function () {
