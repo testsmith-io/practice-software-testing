@@ -188,9 +188,27 @@ class InvoiceService
         return $query->findOrFail($id);
     }
 
-    public function downloadPDF($invoiceNumber)
+    /**
+     * Ensure the authenticated user may access the given invoice.
+     * Non-admins are scoped to their own invoices; a mismatch throws
+     * ModelNotFoundException (HTTP 404), preventing BOLA on invoice PDFs.
+     */
+    private function authorizeInvoiceAccess($invoiceNumber, $isAdmin): void
+    {
+        $query = Invoice::where('invoice_number', $invoiceNumber);
+
+        if (!$isAdmin) {
+            $query->where('user_id', Auth::user()->id);
+        }
+
+        $query->firstOrFail();
+    }
+
+    public function downloadPDF($invoiceNumber, $isAdmin = false)
     {
         Log::info('Attempting PDF download', ['invoice_number' => $invoiceNumber]);
+
+        $this->authorizeInvoiceAccess($invoiceNumber, $isAdmin);
 
         $filePath = "invoices/{$invoiceNumber}.pdf";
 
@@ -232,8 +250,10 @@ class InvoiceService
         return Invoice::find($id)->where('user_id', Auth::user()->id)->delete();
     }
 
-    public function getPDFStatus($invoiceNumber)
+    public function getPDFStatus($invoiceNumber, $isAdmin = false)
     {
+        $this->authorizeInvoiceAccess($invoiceNumber, $isAdmin);
+
         $status = Download::where('name', $invoiceNumber)->first(['status']);
         $logStatus = $status ? $status->status : 'NOT_INITIATED';
         Log::debug('PDF generation status', ['invoice_number' => $invoiceNumber, 'status' => $logStatus]);

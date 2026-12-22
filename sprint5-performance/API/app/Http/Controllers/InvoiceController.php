@@ -160,7 +160,8 @@ class InvoiceController extends Controller
      */
     public function downloadPDF($invoiceNumber)
     {
-        $file = $this->invoiceService->downloadPDF($invoiceNumber);
+        $isAdmin = app('auth')->parseToken()->getPayload()->get('role') == "admin";
+        $file = $this->invoiceService->downloadPDF($invoiceNumber, $isAdmin);
         if ($file) {
             return $file;
         }
@@ -195,7 +196,8 @@ class InvoiceController extends Controller
      */
     public function downloadPDFStatus($invoiceNumber)
     {
-        $status = $this->invoiceService->getPDFStatus($invoiceNumber);
+        $isAdmin = app('auth')->parseToken()->getPayload()->get('role') == "admin";
+        $status = $this->invoiceService->getPDFStatus($invoiceNumber, $isAdmin);
 
         if ($status['status'] === 'NOT_INITIATED') {
             return $this->preferredFormat($status, ResponseAlias::HTTP_BAD_REQUEST);
